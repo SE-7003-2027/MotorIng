@@ -1,4 +1,4 @@
-package src;
+package demo;
 
 import src.Physical.ClusterPhysical;
 import src.Physical.Physical;
@@ -20,7 +20,7 @@ import static java.lang.Thread.sleep;
  * @author Memolokote
  * @version 0.2
  */
-public class Test2 {
+public class DemoPlatformer{
 
     /**
      * Loads a map from a text file, creates physical objects of different

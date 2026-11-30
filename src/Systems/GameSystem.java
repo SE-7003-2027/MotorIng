@@ -11,7 +11,7 @@ import src.World.World;
 public interface GameSystem {
 
     /**
-     * Executes this system's behavior for the current game tick.
+     * Executes this system's behavior for the game
      *
      * @param world the world in which the behavior is executed
      */
