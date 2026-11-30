@@ -1,73 +1,68 @@
+
 #!/bin/bash
 
-# Directorio donde se guardan los archivos compilados
 BUILD_DIR="out"
 
 build() {
-    echo "Compiling MotorIng..."
+	echo "Compiling MotorIng..."
 
-    mkdir -p "$BUILD_DIR"
+	mkdir -p "$BUILD_DIR"
 
-    javac -d "$BUILD_DIR" $(find src -name "*.java")
+	javac -d "$BUILD_DIR" $(find src demo -name "*.java")
 
-    if [ $? -eq 0 ]; then
-        echo "CCompilando...."
-    else
-        echo "Compilacion exitosa."
-        exit 1
-    fi
+	if [ $? -eq 0 ]; then
+		echo "Compilation successful."
+	else
+		echo "Compilation failed."
+		exit 1
+	fi
 }
 
-test() {
-    build
+demo() {
+	build
 
-    echo ""
-    echo "Testeando..."
-    echo ""
+	echo ""
+	echo "Running Demo 1..."
+	echo ""
 
-    java -cp "$BUILD_DIR" src.Test
+	java -cp "$BUILD_DIR" demo.Demo
 }
 
-testp() {
-    build
+demop() {
+	build
 
-    echo ""
-    echo "Testeando..."
-    echo ""
+	echo ""
+	echo "Running Demo Platformer..."
+	echo ""
 
-    java -cp "$BUILD_DIR" src.PlatformerTest
+	java -cp "$BUILD_DIR" demo.DemoPlatformerTrue
 }
 
 clean() {
-    echo "limpiando cosas que construyo java..."
-
-    rm -rf "$BUILD_DIR"
-
-    echo "completado"
+	echo "Cleaning generated files..."
+	rm -rf "$BUILD_DIR"
+	echo "Done."
 }
 
 case "$1" in
-    build)
-        build
-        ;;
-
-    test)
-        test
-        ;;
-
-    testp)
-        testp
-        ;;
-
-    clean)
-        clean
-        ;;
-
-    *)
-        echo "Usage:"
-        echo "  ./build.sh build    Compile the project"
-        echo "  ./build.sh test    Compile and run tests"
-        echo "  ./build.sh clean   Remove generated files"
-        exit 1
-        ;;
+	build)
+		build
+		;;
+	demo)
+		demo
+		;;
+	demop)
+		demop
+		;;
+	clean)
+		clean
+		;;
+	*)
+		echo "Usage:"
+		echo "  ./build.sh build"
+		echo "  ./build.sh demo"
+		echo "  ./build.sh demop"
+		echo "  ./build.sh clean"
+		exit 1
+		;;
 esac
