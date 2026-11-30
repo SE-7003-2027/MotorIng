@@ -3,11 +3,12 @@ package src.Systems;
 
 import src.Controller.Action;
 import src.Controller.Controller;
-import src.Controller.Translation;
-import src.Physical.Physical;
+
 import src.World.World;
 
-import java.util.Vector;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Executes controller actions and applies them to the world.
@@ -16,26 +17,33 @@ import java.util.Vector;
  */
 public class ControllerSystem implements GameSystem {
 
-    private final Vector<Controller> controllers;
+    private final List<Controller> controllers = new ArrayList<>();
+    private final List<Controller> pendingAdd = new ArrayList<>();
+    private final List<Controller> pendingRemove = new ArrayList<>();
 
-    public ControllerSystem(Vector<Controller> controllers) {
-        this.controllers = controllers;
+    public ControllerSystem(List<Controller> controllers) {
+        this.controllers.addAll(controllers);
+    }
+
+    public void add(Controller controller) {
+        pendingAdd.add(controller);
+    }
+
+    public void remove(Controller controller) {
+        pendingRemove.add(controller);
     }
 
     @Override
     public void update(World world) {
         for (Controller controller : controllers) {
             Action action = controller.action();
-
-            if (action instanceof Translation translation) {
-                Physical physical = controller.getPhysical();
-
-                world.move(
-                        physical,
-                        translation.getDx(),
-                        translation.getDy()
-                );
+            if (action != null) {
+                action.execute(controller.getPhysical(), world);
             }
         }
+        controllers.removeAll(pendingRemove);
+        controllers.addAll(pendingAdd);
+        pendingRemove.clear();
+        pendingAdd.clear();
     }
 }

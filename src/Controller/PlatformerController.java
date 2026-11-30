@@ -1,64 +1,43 @@
-
 package src.Controller;
 
 import src.Inputs.Input;
-import src.Inputs.JframeInput;
 import src.Physical.Physical;
+import src.Systems.PlatformerPhysicsSystem;
 
 /**
  * Controller for a platformer.
  * A and D move horizontally; SPACE requests a jump.
+ *
  * @author fabriziocasillas
- * @version 0.1
+ * @version 0.3
  */
 public class PlatformerController extends Controller {
 
-    private int pendingDx = 0;
-    private boolean jumpRequested = false;
+    private static final Action LEFT = new Translation(-1, 0);
+    private static final Action RIGHT = new Translation(1, 0);
 
-    public PlatformerController(Physical physical, Input input) {
-        super(physical, input);
-    }
+    private final Input input;
+    private final Action jump;
 
-    @Override
-    public Action action(String command) {
-        if (command == null || command.isEmpty()) {
-            return null;
-        }
-
-        switch (command.toUpperCase()) {
-            case "A" -> pendingDx = -1;
-            case "D" -> pendingDx = 1;
-            case "SPACE" -> jumpRequested = true;
-        }
-
-        return null;
+    public PlatformerController(Physical physical, Input input,
+                                PlatformerPhysicsSystem physics) {
+        super(physical);
+        this.input = input;
+        this.jump = new Jump(physics);
     }
 
     @Override
     public Action action() {
-        String command;
-
-        if (input instanceof JframeInput keyboard) {
-            command = keyboard.getNextCommand();
-        } else {
-            command = input.getInput();
+        String command = input.getNextCommand();
+        if (command == null || command.isEmpty()) {
+            return null;
         }
 
-        action(command);
-
-        if (pendingDx != 0) {
-            int dx = pendingDx;
-            pendingDx = 0;
-            return new Translation(dx, 0);
-        }
-
-        return null;
-    }
-
-    public boolean consumeJumpRequest() {
-        boolean requested = jumpRequested;
-        jumpRequested = false;
-        return requested;
+        return switch (command.toUpperCase()) {
+            case "A" -> LEFT;
+            case "D" -> RIGHT;
+            case "SPACE" -> jump;
+            default -> null;
+        };
     }
 }

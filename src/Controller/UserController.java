@@ -3,6 +3,7 @@ package src.Controller;
 import src.Inputs.Input;
 import src.Physical.Physical;
 
+import java.util.Map;
 
 /**
  * Represents input received from the user. 
@@ -17,42 +18,53 @@ import src.Physical.Physical;
  * @author thrinkler
  * @version 0.1
  */
-public class UserController extends Controller{
-    private String command;
+public class UserController extends Controller {
+
+    private static final Map<Character, Action> DEFAULT_KEYMAP = Map.of(
+            'W', new Translation(0, -1), // Up
+            'S', new Translation(0, 1),  // Down
+            'A', new Translation(-1, 0), // Left
+            'D', new Translation(1, 0)   // Right
+    );
+
+    private final Input input;
+    private final Map<Character, Action> keymap;
     private boolean inputTaken;
 
     public UserController(Physical physical, Input input) {
-        super(physical, input);
-        
-        actions = new Action[]{
-                new Translation(0, -1), // Up
-                new Translation(0, 1),  // Down
-                new Translation(-1, 0), // Left
-                new Translation(1, 0)   // Right
-        };
+        this(physical, input, DEFAULT_KEYMAP);
     }
 
-
-    @Override
-    public Action action(String command) {
-        if(command == null || command.equals("")){inputTaken = false; return null;}
-        if(inputTaken){ return null;}
-        inputTaken = true;
-        return switch (command.toUpperCase().charAt(0)) {
-            case 'W' -> actions[0];
-            case 'S' -> actions[1];
-            case 'A' -> actions[2];
-            case 'D' -> actions[3];
-            default -> null;
-        };
+    /**
+     * Creates a controller with custom key bindings.
+     *
+     * @param keymap map from uppercase key character to the action it triggers
+     */
+    public UserController(Physical physical, Input input, Map<Character, Action> keymap) {
+        super(physical);
+        this.input = input;
+        this.keymap = keymap;
     }
 
     @Override
     public Action action() {
         String command = input.getInput();
-        if (command == null) {
+
+        // No key pressed: release the "held key" lock.
+        if (command == null || command.isEmpty()) {
+            inputTaken = false;
             return null;
         }
-        return action(command);
+
+        // Key still held from a previous tick: ignore it.
+        if (inputTaken) {
+            return null;
+        }
+
+        Action action = keymap.get(Character.toUpperCase(command.charAt(0)));
+        if (action != null) {
+            inputTaken = true; // only lock when the key actually did something
+        }
+        return action;
     }
 }

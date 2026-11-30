@@ -1,5 +1,8 @@
 package src.Controller;
 
+import src.Physical.Physical;
+import src.World.World;
+
 /**
  * Represents a translation action that can be performed on a physical object.
  *
@@ -31,4 +34,11 @@ public class Translation extends Action{
     public int getDy() {
         return dy;
     }
+
+
+    @Override
+    public void execute(Physical actor, World world) {
+        world.move(actor, dx, dy);
+    }
 }
+

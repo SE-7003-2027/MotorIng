@@ -1,6 +1,5 @@
 package src.Controller;
 
-import src.Inputs.Input;
 import src.Physical.Physical;
 
 /**
@@ -16,24 +15,19 @@ import src.Physical.Physical;
  */
 public abstract class Controller {
 
-    protected Physical physical;
-    protected Input input;
-    protected Action[] actions;
+    protected final Physical physical;
 
-    protected Action askAction;
 
-    public Controller(Physical physical, Input input) {
+
+    public Controller(Physical physical) {
         this.physical = physical;
-        this.input = input;
     }
 
     /**
-     * Returns the action corresponding to the given command.
+     * Returns the action to perform in this tick.
      *
-     * @param command the command input
-     * @return the action associated with the command, or null if no action is found
+     * @return the action to execute, or null if the controller does nothing this tick
      */
-    public abstract Action action(String command);
     public abstract Action action();
 
     public Physical getPhysical() {

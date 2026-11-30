@@ -38,7 +38,7 @@ public class Demo {
             throws IOException, InterruptedException {
 
         // Load the map.
-        Map map = MapReader.read("maps/map.txt");
+        Map map = MapReader.read("demo/maps/map.txt");
 
         // Create physical objects and controllers.
         Vector<Physical> physicals = new Vector<>();
