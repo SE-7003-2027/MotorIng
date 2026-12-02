@@ -49,8 +49,10 @@ public class DemoPlatformerTrue {
 
         // Configure keyboard input.
         Input input = new JframeInput();
+        PlatformerPhysicsSystem physics = new PlatformerPhysicsSystem(character);
         PlatformerController controller =
-                new PlatformerController(character, input);
+                new PlatformerController(character, input, physics);
+        controllers.add(controller);
 
         controllers.add(controller);
 
@@ -69,22 +71,22 @@ public class DemoPlatformerTrue {
 
         // 2. Agregar los sistemas (Controles y Físicas)
         game.addSystem(new ControllerSystem(controllers));
-        game.addSystem(new PlatformerPhysicsSystem(character, controller));
+        game.addSystem(physics);
 
-        // 3. Sistema de Victoria (Reemplazo directo de WinCondition)
+        // 3. Sistema de Victoria 
         game.addSystem(new GameSystem() {
             private boolean won = false;
 
             @Override
             public void update(World world) {
-                if (won) return; // Si ya ganó, salir rápido para ahorrar procesamiento
+                if (won) return; 
 
-                // Lógica directa: revisar si quedan pociones en el Vector de físicos
+                // checamos si quedan pociones
                 boolean hasPotions = false;
                 for (Physical p : world.getPhysicals()) {
                     if (p instanceof Potion) {
                         hasPotions = true;
-                        break; // Todavía queda al menos una, dejamos de buscar
+                        break; 
                     }
                 }
 

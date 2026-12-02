@@ -1,8 +1,10 @@
 package src.Controller;
 
+import src.Actions.Translation;
 import src.Inputs.Input;
 import src.Physical.Physical;
 
+import java.util.Map;
 
 /**
  * Represents input received from the user. 
@@ -17,42 +19,87 @@ import src.Physical.Physical;
  * @author thrinkler
  * @version 0.1
  */
-public class UserController extends Controller{
-    private String command;
+public class UserController extends Controller {
+
+    /**
+     * Default keyboard bindings using WASD for movement.
+     */
+    private static final Map<Character, Action> DEFAULT_KEYMAP = Map.of(
+            'W', new Translation(0, -1), // Up
+            'S', new Translation(0, 1),  // Down
+            'A', new Translation(-1, 0), // Left
+            'D', new Translation(1, 0)   // Right
+    );
+
+    /**
+     * Input source used to retrieve user keyboard input.
+     */
+    private final Input input;
+
+    /**
+     * Maps keyboard characters to their corresponding Actions.
+     */
+    private final Map<Character, Action> keymap;
+
+    /**
+     * Indicates whether an action has already been taken during the current input cycle.
+     */
     private boolean inputTaken;
 
+    /**
+     * Creates a UserController using the default WASD key bindings.
+     *
+     * @param physical the Physical object to control
+     * @param input the input source used to retrieve keyboard input
+     */
     public UserController(Physical physical, Input input) {
-        super(physical, input);
-        
-        actions = new Action[]{
-                new Translation(0, -1), // Up
-                new Translation(0, 1),  // Down
-                new Translation(-1, 0), // Left
-                new Translation(1, 0)   // Right
-        };
+        this(physical, input, DEFAULT_KEYMAP);
     }
 
+    /**
+     * Creates a UserController with custom key bindings.
+     *
+     * @param physical the Physical object to control
+     * @param input the input source used to retrieve keyboard input
+     * @param keymap map associating uppercase key characters with their corresponding Actions
+     */
+    public UserController(Physical physical, Input input, Map<Character, Action> keymap) {
+        super(physical);
+        this.input = input;
+        this.keymap = keymap;
+    }
 
+    /**
+     * Translates a keyboard command into its corresponding Action.
+     * Only one action can be taken during an input cycle.
+     *
+     * @param command the keyboard command to process
+     * @return the corresponding Action, or null if the command is empty,
+     *         has no matching binding, or an action has already been taken
+     * @deprecated Kept for compatibility with older games.
+     * Prefer {@link #action()}.
+     */
     @Override
+    @Deprecated
     public Action action(String command) {
-        if(command == null || command.equals("")){inputTaken = false; return null;}
-        if(inputTaken){ return null;}
-        inputTaken = true;
-        return switch (command.toUpperCase().charAt(0)) {
-            case 'W' -> actions[0];
-            case 'S' -> actions[1];
-            case 'A' -> actions[2];
-            case 'D' -> actions[3];
-            default -> null;
-        };
-    }
-
-    @Override
-    public Action action() {
-        String command = input.getInput();
-        if (command == null) {
+        if (command == null || command.isEmpty()) {
+            inputTaken = false;
             return null;
         }
-        return action(command);
+        if (inputTaken) return null;
+
+        Action action = keymap.get(Character.toUpperCase(command.charAt(0)));
+        if (action != null) inputTaken = true;
+        return action;
+    }
+
+    /**
+     * Retrieves the current user input and returns its corresponding Action.
+     *
+     * @return the Action associated with the current input, or null if no action is available
+     */
+    @Override
+    public Action action() {
+        return action(input.getInput());
     }
 }

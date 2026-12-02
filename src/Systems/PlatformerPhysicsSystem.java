@@ -1,18 +1,16 @@
-
 package src.Systems;
 
-import src.Controller.PlatformerController;
 import src.Physical.Physical;
 import src.World.World;
 
-import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * 
+ * Handles vertical movement, gravity and jumping for registered bodies.
+ *
  * @author fabriziocasillas
- * @version 0.1
- * Handles vertical movement, gravity and jumping for platformer objects.
+ * @version 0.2
  */
 public class PlatformerPhysicsSystem implements GameSystem {
 
@@ -20,81 +18,85 @@ public class PlatformerPhysicsSystem implements GameSystem {
         double velocityY = 0.0;
         double remainderY = 0.0;
         boolean grounded = false;
+        boolean jumpRequested = false;
     }
 
-    private final Physical player;
-    private final PlatformerController controller;
-    private final Map<Physical, BodyState> bodies = new HashMap<>();
+    // Tune these to change the jump (values are per tick).
+    private static final double GRAVITY = 0.008;
+    private static final double JUMP_VELOCITY = -0.40;
+    private static final double MAX_FALL_SPEED = 0.9;
 
-    // changeee these values to change the jump.
-    private final double gravity = 0.008;
-    private final double jumpVelocity = -0.40;
+    // IdentityHashMap: safe even if Physical overrides hashCode with x/y.
+    private final Map<Physical, BodyState> bodies = new IdentityHashMap<>();
 
-    public PlatformerPhysicsSystem(
-            Physical player,
-            PlatformerController controller
-    ) {
-        this.player = player;
-        this.controller = controller;
-        bodies.put(player, new BodyState());
+    public PlatformerPhysicsSystem(Physical... physicals) {
+        for (Physical p : physicals) {
+            register(p);
+        }
+    }
+
+    public void register(Physical physical) {
+        bodies.put(physical, new BodyState());
+    }
+
+    /** Called by the Jump action. Ignored for unregistered bodies. */
+    public void requestJump(Physical physical) {
+        BodyState body = bodies.get(physical);
+        if (body != null) {
+            body.jumpRequested = true;
+        }
     }
 
     @Override
     public void update(World world) {
-        if (!world.getPhysicals().contains(player)) {
-            return;
-        }
-
-        BodyState body = bodies.get(player);
-
-        // Check whether the player is standing on something solid.
-        if (body.velocityY >= 0) {
-            body.grounded = !world.canMove(player, 0, 1);
-
-            if (body.grounded) {
-                body.velocityY = 0;
-                body.remainderY = 0;
+        for (Map.Entry<Physical, BodyState> entry : bodies.entrySet()) {
+            Physical physical = entry.getKey();
+            if (world.getPhysicals().contains(physical)) {
+                step(world, physical, entry.getValue());
             }
         }
+    }
 
-        // Jump only when grounded.
-        if (controller.consumeJumpRequest() && body.grounded) {
-            body.velocityY = jumpVelocity;
+    private void step(World world, Physical p, BodyState body) {
+        refreshGrounded(world, p, body);
+
+        // Jump only when grounded; the request is always consumed.
+        if (body.jumpRequested && body.grounded) {
+            body.velocityY = JUMP_VELOCITY;
             body.grounded = false;
         }
+        body.jumpRequested = false;
 
-        // Apply gravity.
         if (!body.grounded) {
-            body.velocityY += gravity;
+            body.velocityY = Math.min(body.velocityY + GRAVITY, MAX_FALL_SPEED);
             body.remainderY += body.velocityY;
         }
 
-        // Convert fractional velocity into grid-cell movement.
         while (body.remainderY <= -1.0) {
-            if (!world.move(player, 0, -1)) {
+            if (!world.move(p, 0, -1)) {
                 body.velocityY = 0;
                 body.remainderY = 0;
                 break;
             }
-
             body.remainderY += 1.0;
         }
 
         while (body.remainderY >= 1.0) {
-            if (!world.move(player, 0, 1)) {
+            if (!world.move(p, 0, 1)) {
                 body.velocityY = 0;
                 body.remainderY = 0;
                 body.grounded = true;
                 break;
             }
-
             body.remainderY -= 1.0;
         }
 
-        // Refresh grounded state after vertical movement.
-        if (body.velocityY >= 0) {
-            body.grounded = !world.canMove(player, 0, 1);
+        refreshGrounded(world, p, body);
+    }
 
+    private void refreshGrounded(World world, Physical p, BodyState body) {
+        if (body.velocityY >= 0) {
+            body.grounded = !world.canMove(p, 0, 1);
             if (body.grounded) {
                 body.velocityY = 0;
                 body.remainderY = 0;
