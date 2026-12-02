@@ -1,5 +1,7 @@
 package src.Controller;
 
+import src.Actions.Jump;
+import src.Actions.Translation;
 import src.Inputs.Input;
 import src.Physical.Physical;
 import src.Systems.PlatformerPhysicsSystem;

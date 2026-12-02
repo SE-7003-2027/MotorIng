@@ -1,5 +1,6 @@
-package src.Controller;
+package src.Actions;
 
+import src.Controller.Action;
 import src.Physical.Physical;
 import src.World.World;
 
