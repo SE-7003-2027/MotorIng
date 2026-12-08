@@ -1,4 +1,4 @@
-# Project: NetHack-like Game Engine
+# Game Engine for 2d local multiplayer games
 
 ---
 
@@ -12,32 +12,10 @@
 
 ---
 
+
 ## Executive Summary
 
-Developing grid-based and turn-based games (such as classic *roguelikes*) often forces developers to repeatedly implement low-level mechanics like input synchronization, matrix coordinate mapping, and custom rendering loops.
-
----
-
-## Technical Requirements & Setup
-
-* **Programming Language:** Java (JDK 17 or higher recommended, minimum JDK 11).
-* **Build / IDE:** Compatible with any standard Java IDE (IntelliJ IDEA, Eclipse, VS Code) or command line (Terminal).
-* * To be defined
-  * **GUI / Graphics:** Standard Java Swing & AWT (included in the standard JDK).
----
-
-## Running the Grid Prototype (`Test` / `Test2` Classes)
-
-To test the engine architecture, verify grid rendering, and evaluate collision detection with single-cell and multi-cell entities, run the entry points located in the `src/` folder.
-
-### Option 1: Via Terminal / Command Line
-
-1. Open your terminal at the **root directory** of the project (one level above `src/`).
-
-2. Compile all source files into the `bin/` output directory:
-   ```bash
-   javac -d bin src/*.java src/World/*.java src/Physical/*.java src/Controller/*.java src/Inputs/*.java
-   
+Developing grid-based games (such as classic *roguelikes*) often forces developers to repeatedly implement low-level mechanics like input synchronization, matrix coordinate mapping, and custom rendering loops. This engine abstracts those mechanics so you can focus on gameplay.
 
 ---
 
@@ -45,84 +23,93 @@ To test the engine architecture, verify grid rendering, and evaluate collision d
 
 Extensible 2D/3D game engine oriented toward turn-based gameplay mechanics and inspired by classic *roguelikes* (such as NetHack). It provides the core infrastructure to manage grid-based maps, synchronize multi-entity actions, handle simplified cell-based movement, and perform flexible graphical rendering.
 
+**Objective:** design and implement a modular, maintainable, and extensible game engine in Java (using Swing) that abstracts the complexity of managing matrix-based worlds, rendering (both 2D and 3D Raycasting), grid collision detection, and turn action synchronization.
+
+---
+
+## Technical Requirements
+
+- **Language:** Java JDK 18 atleast
+- **Build / IDE:** Any standard Java IDE (IntelliJ IDEA, Eclipse, VS Code) or the command line.
+- **GUI / Graphics:** Standard Java Swing & AWT (included in the JDK).
+
+---
+
+## Quick Start
+
+To try the engine the engine, verify grid rendering, and try collision detection with single-cell and multi-cell entities, we got demos!! so theres a build.sh folder and you can execute the commands
+
+
+   ```java
+	./build.sh demo
+   ```
+
+   ```java
+	./build.sh demop
+   ```
+
+   you can clean the results with 
+
+   ```java
+	./build.sh clean
+   ```
+
+   Another option is simply to compile using javac.
+
+   ```bash
+   javac -d bin src/*.java src/World/*.java src/Physical/*.java src/Controller/*.java src/Inputs/*.java
+   ```
+
+
+### Want to know more?
+
+This README only covers the basics. For detailed guides, architecture explanations, and examples, check the **[Wiki](../../wiki)**.
+
 ---
 
 ## System Architecture & Classes
 
-Below is the description of the core abstract and concrete classes that form the engine:
-
 ### Master Controller & Canvas
 
-* **`Scenery` (Master Controller):** 
-  The core controller of the entire game engine. It captures user inputs, manages turn cycles, receives updated coordinate data from `PhysicalObject` instances, and instructs `World` on what to render.
-
-* **`World` (Canvas & Matrix):** 
-  Manages the static Map and the list of active Physical entities. Evaluates movement validity using canMove(), calculates collision intersections via detectCollisions(), and coordinates game updates in update().
-
-* **`Map & MapReader`:**
-
-Map represents the static environment as a two-dimensional character array. MapReader parses external text map files (e.g., maps/map.txt) to dynamically load level structures.
-
-* **`CollisionInfo`:**
-
-Encapsulates collision data during movement checks. Holds references to touched static map tiles (e.g., walls #) and other Physical objects intersected during a move intent.
+- **`Scenery` (Master Controller):** the core controller of the engine. It captures user inputs, manages turn cycles, receives updated coordinate data from `Physical` instances, and instructs `World` on what to render.
+- **`World` (Canvas & Matrix):** manages the static map and the list of active physical entities. Evaluates movement validity with `canMove()`, calculates collisions via `detectCollisions()`, and coordinates game updates in `update()`.
+- **`Map` & `MapReader`:** `Map` represents the static environment as a two-dimensional character array. `MapReader` parses external text map files (e.g., `maps/map.txt`) to load level structures dynamically.
+- **`CollisionInfo`:** encapsulates collision data during movement checks. Holds references to touched static map tiles (e.g., walls `#`) and other `Physical` objects intersected during a move.
 
 ### Entity Hierarchy
 
-* **Physical (Base Entity Class):**
+- **`Physical` (base entity class):** base class for all elements in the world. Holds coordinates (x, y) and sprite representation. Includes the `trackCollision` attribute and the `onCollision(CollisionInfo info)` callback to receive collision updates from `World`.
+- **`ClusterPhysical`:** extends `Physical`. Supports entities that occupy multiple cells or non-rectangular shapes (such as 2×2 boxes, L-shaped walls, or large monsters) using a 2D character matrix.
 
-  Base class for all elements in the world. Holds coordinates (x, y) and sprite representation. Includes the trackCollision attribute and the onCollision(CollisionInfo info) callback to receive collision updates from World.
+### Inputs & Controllers (`src.Inputs`, `src.Controller` & `src.Actions`)
 
-* **ClusterPhysical:**
+- **`Input` (interface), `ConsoleInput` & `JframeInput`:** abstract input handling for asynchronous terminal commands or Java Swing keyboard events (WASD, arrow keys, Space). `Input.getHeldKeys()` returns every key currently held, using locale-independent names (`"A"`, `"LEFT"`, `"SPACE"`), which is what lets several players share one input source. Its default implementation falls back to `getInput()`, so existing inputs keep working.
+- **`Action`, `Translation` & `Jump` (`src.Actions`):** an `Action` applies itself to the world through `execute(Physical actor, World world)`, so `ControllerSystem` doesn't need to know concrete action types. Adding a new action only requires a new subclass.
+- **`Controller` & `UserController`:** translate raw inputs into game actions associated with a specific `Physical` entity. `Controller` exposes a single `action()` method, which returns the action to run this tick, or `null`. The legacy `Controller(Physical, Input)` constructor is kept (deprecated) for compatibility with older games.
+- **`PlayerController` & `Bindings`:** controller for one player in a multiplayer scene. Create one `PlayerController` per player; players share the same `Input` but each has its own `Bindings`.
+  - `Bindings` maps command names (`"LEFT"`, `"JUMP"`) to keys, with `Bindings.wasd()` and `Bindings.arrows()` presets. A key can trigger only one command per instance.
+  - `on(command, action)` fires once per key press; `onHeld(command, action)` fires every tick while the key is held.
+  - Keys can be rebound at runtime with `startRebind(command)`: the next key pressed becomes the new binding.
 
-  Extends Physical. Supports entities that occupy multiple cells or non-rectangular shapes (such as $2 \times 2$ boxes, L-shaped walls, or large monsters) using a 2D character matrix shape.
+### Presentation Layer (`src` package)
 
-### Inputs & Controllers (src.Inputs & src.Controller)
-
-    * Input (Interface), ConsoleInput & JframeInput:
-
-    Abstract input handling for asynchronous terminal commands or Java Swing keyboard events (WASD, Arrow keys, Space).
-
-    * Controller & UserController:
-
-    Translates raw inputs into game actions (such as Translation vectors (dx, dy)) associated with a specific Physical entity.
-### Presentation Layer (src Package)
-
-    * Scenery (Master Controller Abstraction):
-
-    Abstract base class for rendering and game state display loops.
-
-    * Draw & MapPanel:
-
-    Swing GUI implementation. Draw manages the JFrame window, while MapPanel performs grid rendering and sprite drawing via AWT Graphics.
----
-
-## Additional Features: 3D Interface
-
-* **Raycasting Rendering:** 
-  Optional pseudo-3D visual projection module built using custom *Raycast* algorithms and Java Swing graphics components.
+- **`Draw` & `MapPanel`:** Swing GUI implementation. `Draw` manages the `JFrame` window, while `MapPanel` performs grid rendering and sprite drawing via AWT `Graphics`.
 
 ---
 
-## Objective
 
-Design and implement a modular, maintainable, and extensible game engine in Java (using Swing) that abstracts the complexity of managing matrix-based worlds, rendering (both 2D and 3D Raycasting), grid collision detection, and turn action synchronization, serving as an efficient framework for *roguelike* game development.
-
----
 
 ## Project Status
 
-**Current Phase:** Architectural Design & Initial Implementation (Alpha)
+**Current phase:** Architectural Design & Initial Implementation (Alpha)
 
-* [x] SPIKE Research & ADR: Architecture definition and technology stack validation.
-* [x] Map Loading System: External map parsing (MapReader) to load dynamic $n \times m$ grid matrices (Map).
-* [x] HitBox & World Collision Engine: Implementation of detectCollisions() in World and CollisionInfo data passing.
-* [x] Collision Tracking in Physical Objects: Added trackCollision attribute and onCollision() notification hook in Physical.
-* [x] Multi-cell Entity Support: Custom shape occupancy checking with ClusterPhysical.
-* [x] Input & Controller Mapping: Keyboard listening via JframeInput/ConsoleInput translated into Translation actions.
-* [x] Swing Canvas & Rendering Loop: Integrated Draw and MapPanel GUI window rendering.
-* * To be defined
-  * [ ] Interactive Collision Responses: Implement reactive logic on onCollision() (e.g., picking up items, taking damage, triggering events).
-  * [ ] Specialized Entity Classes: Extend Physical into concrete classes (Player, NPC, Interactable, Wall).
-  * [ ] NPC AI & Pathfinding: Introduce automated controllers for enemy navigation toward target entities.
-
+- [x] SPIKE Research & ADR: architecture definition and technology stack validation.
+- [x] Map Loading System: external map parsing (`MapReader`) to load dynamic n × m grid matrices (`Map`).
+- [x] HitBox & World Collision Engine: `detectCollisions()` in `World` and `CollisionInfo` data passing.
+- [x] Collision Tracking in Physical Objects: `trackCollision` attribute and `onCollision()` hook in `Physical`.
+- [x] Multi-cell Entity Support: custom shape occupancy checking with `ClusterPhysical`.
+- [x] Input & Controller Mapping: keyboard listening via `JframeInput`/`ConsoleInput` translated into `Translation` actions.
+- [x] Swing Canvas & Rendering Loop: integrated `Draw` and `MapPanel` GUI window rendering.
+- [x] Interactive Collision Responses: reactive logic on `onCollision()` (picking up items, taking damage, triggering events).
+- [ ] Specialized Entity Classes: extend `Physical` into concrete classes (Player, NPC, Interactable, Wall).
+- [ ] NPC AI & Pathfinding: automated controllers for enemy navigation toward target entities.
