@@ -1,6 +1,4 @@
-# Game Engine for 2d local multiplayer games
-
----
+# Motoring: A simple Game Engine for 2d local multiplayer games
 
 ## Team members
 
@@ -10,22 +8,18 @@
 * **Member 4:** [Pimientel Casillas]
 * **Member 5:** [Isaac Rivera]
 
----
-
 
 ## Executive Summary
 
-Developing grid-based games (such as classic *roguelikes*) often forces developers to repeatedly implement low-level mechanics like input synchronization, matrix coordinate mapping, and custom rendering loops. This engine abstracts those mechanics so you can focus on gameplay.
+Developing grid-based games (such as classic *roguelikes*) often forces developers to repeatedly implement low-level mechanics like input synchronization, matrix coordinate mapping, and custom rendering loops. This engine abstracts those mechanics so you can focus on gameplay. It also offers ways for you to create new mechanics, controllers, character movements, event triggering and more.
 
----
 
 ## Description
 
 Extensible 2D/3D game engine oriented toward turn-based gameplay mechanics and inspired by classic *roguelikes* (such as NetHack). It provides the core infrastructure to manage grid-based maps, synchronize multi-entity actions, handle simplified cell-based movement, and perform flexible graphical rendering.
 
-**Objective:** design and implement a modular, maintainable, and extensible game engine in Java (using Swing) that abstracts the complexity of managing matrix-based worlds, rendering (both 2D and 3D Raycasting), grid collision detection, and turn action synchronization.
+**Objective:** design and implement a modular, maintainable, and extensible game engine in Java that abstracts the complexity of managing matrix-based worlds, rendering, grid collision detection, and turn action synchronization.
 
----
 
 ## Technical Requirements
 
@@ -33,7 +27,6 @@ Extensible 2D/3D game engine oriented toward turn-based gameplay mechanics and i
 - **Build / IDE:** Any standard Java IDE (IntelliJ IDEA, Eclipse, VS Code) or the command line.
 - **GUI / Graphics:** Standard Java Swing & AWT (included in the JDK).
 
----
 
 ## Quick Start
 
@@ -65,7 +58,6 @@ To try the engine the engine, verify grid rendering, and try collision detection
 
 This README only covers the basics. For detailed guides, architecture explanations, and examples, check the **[Wiki](../../wiki)**.
 
----
 
 ## System Architecture & Classes
 
@@ -95,7 +87,6 @@ This README only covers the basics. For detailed guides, architecture explanatio
 
 - **`Draw` & `MapPanel`:** Swing GUI implementation. `Draw` manages the `JFrame` window, while `MapPanel` performs grid rendering and sprite drawing via AWT `Graphics`.
 
----
 
 
 
