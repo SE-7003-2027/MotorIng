@@ -1,5 +1,7 @@
-package src;
+package demo.DodgeGame;
 
+import src.Draw;
+import src.Scenery;
 import src.Inputs.Input;
 import src.Inputs.JframeInput;
 import src.Physical.Interactuable;
@@ -29,7 +31,7 @@ public class DodgeGame {
     public static void main(String[] args) throws IOException {
 
         // Load the map.
-        Map map = MapReader.read("maps/dodge.txt");
+        Map map = MapReader.read("demo/DodgeGame/maps/dodge.txt");
 
         // Falling rocks, staggered so they do not all arrive together.
         List<Rock> rocks = new ArrayList<>();
