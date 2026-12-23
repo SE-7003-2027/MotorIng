@@ -27,84 +27,84 @@ import static org.junit.jupiter.api.Assertions.assertSame;
  */
 public class SceneryTest {
 
-    private World world;
-    private FakeScenery scenery;
+	private World world;
+	private FakeScenery scenery;
 
-    @BeforeEach
-    void setUp() {
-        world = new World(new Map(new char[][]{{'.', '.'}}), new Vector<>());
-        scenery = new FakeScenery(world);
-    }
+	@BeforeEach
+	void setUp() {
+		world = new World(new Map(new char[][]{{'.', '.'}}), new Vector<>());
+		scenery = new FakeScenery(world);
+	}
 
-    @Test
-    void aNewSceneryShowsItsWorldAndNoMessage() {
-        assertSame(world, scenery.getWorld());
-        assertNull(scenery.getMessage());
-        assertEquals(0, scenery.shows);
-    }
+	@Test
+	void aNewSceneryShowsItsWorldAndNoMessage() {
+		assertSame(world, scenery.getWorld());
+		assertNull(scenery.getMessage());
+		assertEquals(0, scenery.shows);
+	}
 
-    @Test
-    void showMessageStoresTheMessageAndRefreshes() {
-        scenery.showMessage("You win!");
+	@Test
+	void showMessageStoresTheMessageAndRefreshes() {
+		scenery.showMessage("You win!");
 
-        assertEquals("You win!", scenery.getMessage());
-        assertEquals(1, scenery.shows);
-    }
+		assertEquals("You win!", scenery.getMessage());
+		assertEquals(1, scenery.shows);
+	}
 
-    @Test
-    void clearMessageRemovesTheMessageAndRefreshes() {
-        scenery.showMessage("You win!");
-        scenery.clearMessage();
+	@Test
+	void clearMessageRemovesTheMessageAndRefreshes() {
+		scenery.showMessage("You win!");
+		scenery.clearMessage();
 
-        assertNull(scenery.getMessage());
-        assertEquals(2, scenery.shows);
-    }
+		assertNull(scenery.getMessage());
+		assertEquals(2, scenery.shows);
+	}
 
-    @Test
-    void aNewMessageReplacesTheOldOne() {
-        scenery.showMessage("first");
-        scenery.showMessage("second");
+	@Test
+	void aNewMessageReplacesTheOldOne() {
+		scenery.showMessage("first");
+		scenery.showMessage("second");
 
-        assertEquals("second", scenery.getMessage());
-    }
+		assertEquals("second", scenery.getMessage());
+	}
 
-    @Test
-    void changeWorldSwitchesTheWorldShown() {
-        World other = new World(new Map(new char[][]{{'#'}}), new Vector<>());
-        scenery.changeWorld(other);
+	@Test
+	void changeWorldSwitchesTheWorldShown() {
+		World other = new World(new Map(new char[][]{{'#'}}), new Vector<>());
+		scenery.changeWorld(other);
 
-        assertSame(other, scenery.getWorld());
-    }
+		assertSame(other, scenery.getWorld());
+	}
 
-    @Test
-    void showingTheSceneDoesNotModifyTheWorld() {
-        Physical player = new Physical(1, 0, 'o');
-        world.getPhysicals().add(player);
+	@Test
+	void showingTheSceneDoesNotModifyTheWorld() {
+		Physical player = new Physical(1, 0, 'o');
+		world.getPhysicals().add(player);
 
-        scenery.show();
-        scenery.showMessage("hello");
-        scenery.clearMessage();
+		scenery.show();
+		scenery.showMessage("hello");
+		scenery.clearMessage();
 
-        assertEquals(1, world.getPhysicals().size());
-        assertEquals(1, player.getX());
-        assertEquals(0, player.getY());
-    }
+		assertEquals(1, world.getPhysicals().size());
+		assertEquals(1, player.getX());
+		assertEquals(0, player.getY());
+	}
 
-    /**
-     * Scenery that draws nothing and only counts how many times
-     * it was refreshed.
-     */
-    static class FakeScenery extends Scenery {
+	/**
+	 * Scenery that draws nothing and only counts how many times
+	 * it was refreshed.
+	 */
+	static class FakeScenery extends Scenery {
 
-        int shows = 0;
+		int shows = 0;
 
-        FakeScenery(World world) {
-            super(world);
-        }
+		FakeScenery(World world) {
+			super(world);
+		}
 
-        @Override
-        public void show() {
-            shows++;
-        }
-    }
+		@Override
+		public void show() {
+			shows++;
+		}
+	}
 }

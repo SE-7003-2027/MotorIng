@@ -20,51 +20,51 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 public class MapTest {
 
-    @Test
-    void getTileUsesXAsColumnAndYAsRow() {
-        Map map = WorldTest.mapOf(
-                "abc",
-                "def"
-        );
+	@Test
+	void getTileUsesXAsColumnAndYAsRow() {
+		Map map = WorldTest.mapOf(
+				"abc",
+				"def"
+		);
 
-        assertEquals('a', map.getTile(0, 0));
-        assertEquals('c', map.getTile(2, 0));
-        assertEquals('d', map.getTile(0, 1));
-        assertEquals('f', map.getTile(2, 1));
-    }
+		assertEquals('a', map.getTile(0, 0));
+		assertEquals('c', map.getTile(2, 0));
+		assertEquals('d', map.getTile(0, 1));
+		assertEquals('f', map.getTile(2, 1));
+	}
 
-    @Test
-    void widthAndHeightMatchTheTiles() {
-        Map map = WorldTest.mapOf(
-                "#####",
-                "#...#",
-                "#####"
-        );
+	@Test
+	void widthAndHeightMatchTheTiles() {
+		Map map = WorldTest.mapOf(
+				"#####",
+				"#...#",
+				"#####"
+		);
 
-        assertEquals(5, map.getWidth());
-        assertEquals(3, map.getHeight());
-    }
+		assertEquals(5, map.getWidth());
+		assertEquals(3, map.getHeight());
+	}
 
-    @Test
-    void mapReaderLoadsEveryLineAsARow() throws IOException {
-        Path file = Files.createTempFile("map", ".txt");
-        Files.writeString(file, "####\n#..#\n####\n");
+	@Test
+	void mapReaderLoadsEveryLineAsARow() throws IOException {
+		Path file = Files.createTempFile("map", ".txt");
+		Files.writeString(file, "####\n#..#\n####\n");
 
-        try {
-            Map map = MapReader.read(file.toString());
+		try {
+			Map map = MapReader.read(file.toString());
 
-            assertEquals(3, map.getHeight());
-            assertEquals(4, map.getWidth());
-            assertEquals('#', map.getTile(0, 1));
-            assertEquals('.', map.getTile(1, 1));
-        } finally {
-            Files.deleteIfExists(file);
-        }
-    }
+			assertEquals(3, map.getHeight());
+			assertEquals(4, map.getWidth());
+			assertEquals('#', map.getTile(0, 1));
+			assertEquals('.', map.getTile(1, 1));
+		} finally {
+			Files.deleteIfExists(file);
+		}
+	}
 
-    @Test
-    void mapReaderFailsWhenTheFileDoesNotExist() {
-        assertThrows(IOException.class,
-                () -> MapReader.read("this/file/does/not/exist.txt"));
-    }
+	@Test
+	void mapReaderFailsWhenTheFileDoesNotExist() {
+		assertThrows(IOException.class,
+				() -> MapReader.read("this/file/does/not/exist.txt"));
+	}
 }

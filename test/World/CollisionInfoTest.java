@@ -17,48 +17,48 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 public class CollisionInfoTest {
 
-    @Test
-    void aNewCollisionInfoIsEmpty() {
-        CollisionInfo info = new CollisionInfo();
+	@Test
+	void aNewCollisionInfoIsEmpty() {
+		CollisionInfo info = new CollisionInfo();
 
-        assertFalse(info.hasCollisions());
-        assertTrue(info.getTouchedTiles().isEmpty());
-        assertTrue(info.getTouchedPhysicals().isEmpty());
-    }
+		assertFalse(info.hasCollisions());
+		assertTrue(info.getTouchedTiles().isEmpty());
+		assertTrue(info.getTouchedPhysicals().isEmpty());
+	}
 
-    @Test
-    void aTileCountsAsACollision() {
-        CollisionInfo info = new CollisionInfo();
-        info.addTile('#');
+	@Test
+	void aTileCountsAsACollision() {
+		CollisionInfo info = new CollisionInfo();
+		info.addTile('#');
 
-        assertTrue(info.hasCollisions());
-    }
+		assertTrue(info.hasCollisions());
+	}
 
-    @Test
-    void aPhysicalCountsAsACollision() {
-        CollisionInfo info = new CollisionInfo();
-        info.addPhysical(new Physical(0, 0, 'o'));
+	@Test
+	void aPhysicalCountsAsACollision() {
+		CollisionInfo info = new CollisionInfo();
+		info.addPhysical(new Physical(0, 0, 'o'));
 
-        assertTrue(info.hasCollisions());
-    }
+		assertTrue(info.hasCollisions());
+	}
 
-    @Test
-    void repeatedTilesAreStoredOnce() {
-        CollisionInfo info = new CollisionInfo();
-        info.addTile('#');
-        info.addTile('#');
-        info.addTile('.');
+	@Test
+	void repeatedTilesAreStoredOnce() {
+		CollisionInfo info = new CollisionInfo();
+		info.addTile('#');
+		info.addTile('#');
+		info.addTile('.');
 
-        assertEquals(2, info.getTouchedTiles().size());
-    }
+		assertEquals(2, info.getTouchedTiles().size());
+	}
 
-    @Test
-    void repeatedPhysicalsAreStoredOnce() {
-        CollisionInfo info = new CollisionInfo();
-        Physical enemy = new Physical(0, 0, '@');
-        info.addPhysical(enemy);
-        info.addPhysical(enemy);
+	@Test
+	void repeatedPhysicalsAreStoredOnce() {
+		CollisionInfo info = new CollisionInfo();
+		Physical enemy = new Physical(0, 0, '@');
+		info.addPhysical(enemy);
+		info.addPhysical(enemy);
 
-        assertEquals(1, info.getTouchedPhysicals().size());
-    }
+		assertEquals(1, info.getTouchedPhysicals().size());
+	}
 }
