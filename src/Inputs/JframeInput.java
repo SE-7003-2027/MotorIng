@@ -6,11 +6,17 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.LinkedList;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.Locale;
+
 
 public class JframeInput implements Input, KeyListener {
-    private Set<Integer> pressedKeys = new HashSet<>();
 
-    private final Queue<String> platformerInputs = new LinkedList<>();
+    // Written by the Swing thread, read by the game loop thread.
+    private final Set<Integer> pressedKeys = ConcurrentHashMap.newKeySet();
+
+    private final Queue<String> platformerInputs = new ConcurrentLinkedQueue<>();
 
     @Override
     public String getInput() {
@@ -64,5 +70,42 @@ public class JframeInput implements Input, KeyListener {
         String command = platformerInputs.poll();
         return command == null ? "" : command;
     }
+
+
+     /** Locale-independent key name (getKeyText changes with the system language). */
+    private static String keyName(int code) {
+        return switch (code) {
+            case KeyEvent.VK_UP -> "UP";
+            case KeyEvent.VK_DOWN -> "DOWN";
+            case KeyEvent.VK_LEFT -> "LEFT";
+            case KeyEvent.VK_RIGHT -> "RIGHT";
+            case KeyEvent.VK_SPACE -> "SPACE";
+            case KeyEvent.VK_ENTER -> "ENTER";
+            case KeyEvent.VK_SHIFT -> "SHIFT";
+            case KeyEvent.VK_CONTROL -> "CTRL";
+            case KeyEvent.VK_ESCAPE -> "ESCAPE";
+            default -> KeyEvent.getKeyText(code).toUpperCase(Locale.ROOT);
+        };
+    }
+
+    /**
+     * so the keys are hardcoded wich is yopu know, bad!, and we are usingthe real names
+     * WASD and SPACE in get {@link #getInput()}, arrow keys
+     * are NOT mapped to WASD, so two players can use different keys.
+     */
+    @Override
+    public Set<String> getHeldKeys() {
+        Set<String> held = new HashSet<>();
+        for (int code : pressedKeys) {
+            held.add(keyName(code));
+        }
+        return held;
+    }
+    /** Forgets all held keys (call when the window loses focus). */
+    public void clear() {
+        pressedKeys.clear();
+    }
+
+
 
 }
