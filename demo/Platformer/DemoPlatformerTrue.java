@@ -94,7 +94,7 @@ public class DemoPlatformerTrue {
                 if (!hasPotions) {
                     won = true;
                     draw.showMessage("¡Ganaste!");
-                    AudioPlayer.play("demo/sounds/victory.wav");
+                    AudioPlayer.play("demo/Assets/sounds/victory.wav");
                 }
             }
         });
