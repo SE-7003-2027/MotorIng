@@ -35,6 +35,16 @@ public class PlatformerPhysicsSystem implements GameSystem {
         }
     }
 
+    public record JumpSettings(double gravity, double jumpVelocity, double maxFallSpeed) {
+        public static final JumpSettings DEFAULT = new JumpSettings(0.008, -0.40, 0.9);
+
+        public JumpSettings {
+            if (gravity <= 0 || jumpVelocity >= 0 || maxFallSpeed <= 0) {
+                throw new IllegalArgumentException("Invalid jump settings");
+            }
+        }
+    }
+
     public void register(Physical physical) {
         bodies.put(physical, new BodyState());
     }
