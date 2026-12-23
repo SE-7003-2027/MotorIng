@@ -20,7 +20,7 @@ import java.util.Vector;
  */
 public class World {
 
-    public static final char WALL = '#';
+    private char WALL = '#'; // Identifier for walls. Important to be a different char from other Physicals.
 
     private Map map;
 
