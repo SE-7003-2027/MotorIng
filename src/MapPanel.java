@@ -36,6 +36,12 @@ public class MapPanel extends JPanel {
         this(world, 64);
     }
 
+    /**
+     * Creates a panel associated with a world.
+     *
+     * @param world world to render
+     * @param tileSize size in pixels of a tile.
+     */
     public MapPanel(World world, int tileSize) {
         this.world = world;
         this.message = null;
@@ -183,6 +189,13 @@ public class MapPanel extends JPanel {
         drawMessage(g,text, new Color(100, 255, 140));
     }
 
+    /**
+     * Draws a centered message over a translucent dark background.
+     *
+     * @param g graphics context
+     * @param text message to display
+     * @param color the color of the message
+     */
     private void drawMessage(Graphics2D g, String text, Color color) {
         Font previousFont = g.getFont();
 
