@@ -25,7 +25,7 @@ public class MapPanel extends JPanel {
     private World world;
     private String message;
 
-    static final int tile = 64;
+    private int tile;
 
     /**
      * Creates a panel associated with a world.
@@ -33,8 +33,13 @@ public class MapPanel extends JPanel {
      * @param world world to render
      */
     public MapPanel(World world) {
+        this(world, 64);
+    }
+
+    public MapPanel(World world, int tileSize) {
         this.world = world;
         this.message = null;
+        this.tile = tileSize;
 
         setBackground(Color.BLACK);
         setPreferredSize(new Dimension(
@@ -175,6 +180,10 @@ public class MapPanel extends JPanel {
      * @param text message to display
      */
     private void drawMessage(Graphics2D g, String text) {
+        drawMessage(g,text, new Color(100, 255, 140));
+    }
+
+    private void drawMessage(Graphics2D g, String text, Color color) {
         Font previousFont = g.getFont();
 
         g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 36));
@@ -202,7 +211,7 @@ public class MapPanel extends JPanel {
 
         // Message text.
         g.setComposite(AlphaComposite.SrcOver);
-        g.setColor(new Color(100, 255, 140));
+        g.setColor(color);
 
         int textX = (getWidth() - metrics.stringWidth(text)) / 2;
         int textY = boxY + (boxHeight - metrics.getHeight()) / 2
