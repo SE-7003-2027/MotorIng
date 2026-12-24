@@ -1,4 +1,3 @@
-
 package src;
 
 import src.World.World;
@@ -25,7 +24,26 @@ public class MapPanel extends JPanel {
     private World world;
     private String message;
 
-    static final int tile = 64;
+    /** Visual settings a game may change. */
+    public record MapStyle(int tileSize, Color tileColor, Color messageColor) {
+        public static final MapStyle DEFAULT =
+                new MapStyle(64, Color.WHITE, new Color(100, 255, 140));
+
+        public MapStyle {
+            if (tileSize <= 0 || tileColor == null || messageColor == null) {
+                throw new IllegalArgumentException("Invalid map style");
+            }
+        }
+    }
+
+    private final MapStyle style;
+
+    private static final Font MESSAGE_FONT = new Font(Font.SANS_SERIF, Font.BOLD, 36);
+    private static final Color MESSAGE_BOX_COLOR = Color.BLACK;
+    private static final float MESSAGE_BOX_OPACITY = 0.85f;
+    private static final int MESSAGE_PADDING = 32;
+    private static final int MESSAGE_MARGIN = 20;
+    private static final int MESSAGE_CORNER_DIAMETER = 24;
 
     /**
      * Creates a panel associated with a world.
@@ -33,13 +51,24 @@ public class MapPanel extends JPanel {
      * @param world world to render
      */
     public MapPanel(World world) {
+        this(world, MapStyle.DEFAULT);
+    }
+
+    /**
+     * Creates a panel with a custom style.
+     *
+     * @param world world to render
+     * @param style visual settings
+     */
+    public MapPanel(World world, MapStyle style) {
+        this.style = style;
         this.world = world;
         this.message = null;
 
         setBackground(Color.BLACK);
         setPreferredSize(new Dimension(
-                world.getMap().getWidth() * tile,
-                world.getMap().getHeight() * tile
+                world.getMap().getWidth() * style.tileSize(),
+                world.getMap().getHeight() * style.tileSize()
         ));
         setFocusable(true);
     }
@@ -106,7 +135,7 @@ public class MapPanel extends JPanel {
 
             char[][] map = world.getMap().getTiles();
 
-            g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, 32));
+            g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, style.tileSize() / 2));
             FontMetrics metrics = g2.getFontMetrics();
 
             // Draw the static map.
@@ -158,13 +187,13 @@ public class MapPanel extends JPanel {
             int y,
             FontMetrics metrics) {
 
-        int pixelX = x * tile
-                + (tile - metrics.charWidth(character)) / 2;
-        int pixelY = y * tile
-                + (tile - metrics.getHeight()) / 2
+        int pixelX = x * style.tileSize()
+                + (style.tileSize() - metrics.charWidth(character)) / 2;
+        int pixelY = y * style.tileSize()
+                + (style.tileSize() - metrics.getHeight()) / 2
                 + metrics.getAscent();
 
-        g.setColor(Color.WHITE);
+        g.setColor(style.tileColor());
         g.drawString(String.valueOf(character), pixelX, pixelY);
     }
 
@@ -177,15 +206,14 @@ public class MapPanel extends JPanel {
     private void drawMessage(Graphics2D g, String text) {
         Font previousFont = g.getFont();
 
-        g.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 36));
+        g.setFont(MESSAGE_FONT);
         FontMetrics metrics = g.getFontMetrics();
 
-        int padding = 32;
         int boxWidth = Math.min(
-                getWidth() - 40,
-                metrics.stringWidth(text) + padding * 2
+                getWidth() - MESSAGE_MARGIN * 2,
+                metrics.stringWidth(text) + MESSAGE_PADDING * 2
         );
-        int boxHeight = metrics.getHeight() + padding;
+        int boxHeight = metrics.getHeight() + MESSAGE_PADDING;
 
         int boxX = (getWidth() - boxWidth) / 2;
         int boxY = (getHeight() - boxHeight) / 2;
@@ -194,15 +222,16 @@ public class MapPanel extends JPanel {
         g.setComposite(
                 AlphaComposite.getInstance(
                         AlphaComposite.SRC_OVER,
-                        0.85f
+                        MESSAGE_BOX_OPACITY
                 )
         );
-        g.setColor(Color.BLACK);
-        g.fillRoundRect(boxX, boxY, boxWidth, boxHeight, 24, 24);
+        g.setColor(MESSAGE_BOX_COLOR);
+        g.fillRoundRect(boxX, boxY, boxWidth, boxHeight,
+                MESSAGE_CORNER_DIAMETER, MESSAGE_CORNER_DIAMETER);
 
         // Message text.
         g.setComposite(AlphaComposite.SrcOver);
-        g.setColor(new Color(100, 255, 140));
+        g.setColor(style.messageColor());
 
         int textX = (getWidth() - metrics.stringWidth(text)) / 2;
         int textY = boxY + (boxHeight - metrics.getHeight()) / 2

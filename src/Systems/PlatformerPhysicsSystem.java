@@ -21,15 +21,30 @@ public class PlatformerPhysicsSystem implements GameSystem {
         boolean jumpRequested = false;
     }
 
-    // Tune these to change the jump (values are per tick).
-    private static final double GRAVITY = 0.008;
-    private static final double JUMP_VELOCITY = -0.40;
-    private static final double MAX_FALL_SPEED = 0.9;
+    /** Per-tick values that control jumping and falling. Negative velocity means up. */
+    public record JumpSettings(double gravity, double jumpVelocity, double maxFallSpeed) {
+        public static final JumpSettings DEFAULT = new JumpSettings(0.008, -0.40, 0.9);
+
+        public JumpSettings {
+            if (gravity <= 0 || jumpVelocity >= 0 || maxFallSpeed <= 0) {
+                throw new IllegalArgumentException("Invalid jump settings");
+            }
+        }
+    }
 
     // IdentityHashMap: safe even if Physical overrides hashCode with x/y.
     private final Map<Physical, BodyState> bodies = new IdentityHashMap<>();
 
+    private final JumpSettings settings;
+
+    /** Creates the system with the default jump settings. */
     public PlatformerPhysicsSystem(Physical... physicals) {
+        this(JumpSettings.DEFAULT, physicals);
+    }
+
+    /** Creates the system with custom jump settings. */
+    public PlatformerPhysicsSystem(JumpSettings settings, Physical... physicals) {
+        this.settings = settings;
         for (Physical p : physicals) {
             register(p);
         }
@@ -62,13 +77,13 @@ public class PlatformerPhysicsSystem implements GameSystem {
 
         // Jump only when grounded; the request is always consumed.
         if (body.jumpRequested && body.grounded) {
-            body.velocityY = JUMP_VELOCITY;
+            body.velocityY = settings.jumpVelocity();
             body.grounded = false;
         }
         body.jumpRequested = false;
 
         if (!body.grounded) {
-            body.velocityY = Math.min(body.velocityY + GRAVITY, MAX_FALL_SPEED);
+            body.velocityY = Math.min(body.velocityY + settings.gravity(), settings.maxFallSpeed());
             body.remainderY += body.velocityY;
         }
 
