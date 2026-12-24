@@ -1,4 +1,3 @@
-
 package src;
 
 import javax.swing.JFrame;
@@ -27,10 +26,21 @@ public class Draw extends Scenery {
      * @param input keyboard input handler
      */
     public Draw(World world, JframeInput input) {
+        this(world, input, MapPanel.MapStyle.DEFAULT);
+    }
+
+    /**
+     * Creates a graphical scene with a custom style.
+     *
+     * @param world world to display
+     * @param input keyboard input handler
+     * @param style visual settings
+     */
+    public Draw(World world, JframeInput input, MapPanel.MapStyle style) {
         super(world);
 
         this.input = input;
-        this.panel = new MapPanel(world);
+        this.panel = new MapPanel(world, style);
         this.window = null;
     }
 
